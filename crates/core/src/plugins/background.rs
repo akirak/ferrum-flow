@@ -179,7 +179,7 @@ impl Plugin for BackgroundPlugin {
             move |_, _, _| bitmap,
             move |bounds, bitmap, window, _cx| {
                 let _ =
-                    window.paint_image(bounds, Corners::default(), Arc::clone(&bitmap), 0, false);
+                    window.paint_image(bounds, bounds, Corners::default(), Arc::clone(&bitmap), 0, false);
             },
         )
         .absolute()
