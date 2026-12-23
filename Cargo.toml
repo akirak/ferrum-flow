@@ -13,13 +13,13 @@ resolver = "2"
 
 ferrum-flow = { path = "crates/core" }
 
-gpui = "0.2.2"
+gpui = { package = "gpui-pre", version = "=0.3.10" }
 anyhow = "1.0.102"
 serde_json = "1"
-futures = "0.3"
-uuid = { version = "1.23.0", features = ["v4"] }
+futures = { version = "0.3", features = ["std"] }
+uuid = { version = "1.23", features = ["v4"] }
 rust-embed = "8"
-serde = { version = "1" }
+serde = { version = "1", features = ["derive"] }
 # used by background plugin in core crate
 image = { version = "0.25.1", default-features = false, features = [] }
 # used by background plugin in core crate
