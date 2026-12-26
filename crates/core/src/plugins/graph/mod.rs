@@ -212,7 +212,7 @@ fn render_flat_graph(
     });
 
     let mut edges: Vec<(EdgeId, Option<EdgeGeometry>)> = Vec::new();
-    for (_, edge) in ctx.graph.edges().iter() {
+    for edge in ctx.graph.edges().values() {
         if !plan::edge_is_visible(ctx, edge) {
             continue;
         }
@@ -358,7 +358,7 @@ fn collect_hierarchy_edges(ctx: &mut RenderContext) -> HierarchyEdges {
         HashMap::new();
     let mut cross_edges: Vec<(EdgeId, Option<EdgeGeometry>)> = Vec::new();
 
-    for (_, edge) in ctx.graph.edges().iter() {
+    for edge in ctx.graph.edges().values() {
         if !plan::edge_is_visible(ctx, edge) {
             continue;
         }

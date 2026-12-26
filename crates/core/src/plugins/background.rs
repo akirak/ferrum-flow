@@ -75,7 +75,7 @@ fn generate_fullscreen_bitmap(
         x += grid;
     }
 
-    for chunk in data.chunks_exact_mut(4) {
+    for chunk in data.as_chunks_mut::<4>().0 {
         chunk.swap(0, 2);
     }
 
@@ -178,8 +178,14 @@ impl Plugin for BackgroundPlugin {
         let el = canvas(
             move |_, _, _| bitmap,
             move |bounds, bitmap, window, _cx| {
-                let _ =
-                    window.paint_image(bounds, bounds, Corners::default(), Arc::clone(&bitmap), 0, false);
+                let _ = window.paint_image(
+                    bounds,
+                    bounds,
+                    Corners::default(),
+                    Arc::clone(&bitmap),
+                    0,
+                    false,
+                );
             },
         )
         .absolute()

@@ -156,7 +156,7 @@ impl PreviewRig {
         let readback_size = (padded as u64) * (height as u64);
         let readback = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("readback"),
-            size: readback_size.max(wgpu::COPY_BUFFER_ALIGNMENT as u64),
+            size: readback_size.max(wgpu::COPY_BUFFER_ALIGNMENT),
             usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });

@@ -265,7 +265,7 @@ impl Interaction for SelectionInteraction {
                 let bounds = *bounds;
 
                 let mut new_nodes = HashMap::new();
-                for (id, _) in nodes.iter() {
+                for id in nodes.keys() {
                     ctx.add_selected_node(*id, true);
                     if let Some(node) = ctx.get_node(id) {
                         new_nodes.insert(*id, node.point());

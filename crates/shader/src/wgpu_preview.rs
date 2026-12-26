@@ -21,7 +21,7 @@ const FRAME_INTERVAL: Duration = Duration::from_millis(48);
 const RIG_RETRY: Duration = Duration::from_millis(400);
 
 fn rgba_to_gpui_frame(mut rgba: Vec<u8>, width: u32, height: u32) -> Frame {
-    for px in rgba.chunks_exact_mut(4) {
+    for px in rgba.as_chunks_mut::<4>().0 {
         px.swap(0, 2);
     }
     let buf = RgbaImage::from_raw(width, height, rgba).expect("buffer size matches width*height*4");
@@ -39,6 +39,12 @@ pub struct WgpuPreviewPlugin {
     last_rig_attempt: Option<Instant>,
     started: Instant,
     last_gpu_err: Option<String>,
+}
+
+impl Default for WgpuPreviewPlugin {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl WgpuPreviewPlugin {
@@ -106,7 +112,7 @@ impl WgpuPreviewPlugin {
             let now = Instant::now();
             if self
                 .last_rig_attempt
-                .map_or(true, |t| now.saturating_duration_since(t) > RIG_RETRY)
+                .is_none_or(|t| now.saturating_duration_since(t) > RIG_RETRY)
             {
                 self.last_rig_attempt = Some(now);
                 self.rebuild_rig();
@@ -117,10 +123,10 @@ impl WgpuPreviewPlugin {
     fn maybe_render(&mut self) -> Option<Arc<RenderImage>> {
         let rig = self.rig.as_mut()?;
         let now = Instant::now();
-        if let Some(prev) = self.last_frame_at {
-            if now.saturating_duration_since(prev) < FRAME_INTERVAL {
-                return self.last_frame.clone();
-            }
+        if let Some(prev) = self.last_frame_at
+            && now.saturating_duration_since(prev) < FRAME_INTERVAL
+        {
+            return self.last_frame.clone();
         }
         let t = self.started.elapsed().as_secs_f32();
         match rig.render_frame(t) {

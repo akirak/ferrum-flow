@@ -53,14 +53,14 @@ impl GraphExecutor {
             .ok_or_else(|| anyhow::anyhow!("Node not found: {}", node_id))?;
 
         for input_port_id in node.inputs() {
-            if let Some(source_port_id) = edge_map.get(input_port_id) {
-                if let Some(val) = ctx.values.get(source_port_id).cloned() {
-                    ctx.values.insert(*input_port_id, val);
-                }
+            if let Some(source_port_id) = edge_map.get(input_port_id)
+                && let Some(val) = ctx.values.get(source_port_id).cloned()
+            {
+                ctx.values.insert(*input_port_id, val);
             }
         }
 
-        let handler = self.registry.get(&node.execute_type_ref()).ok_or_else(|| {
+        let handler = self.registry.get(node.execute_type_ref()).ok_or_else(|| {
             anyhow::anyhow!("No handler for node type: {}", node.execute_type_ref())
         })?;
 
@@ -120,15 +120,14 @@ impl GraphExecutor {
         while let Some(node_id) = queue.pop_front() {
             sorted.push(node_id);
             for edge in graph.edges_values() {
-                if let Some(&src_node) = port_to_node.get(&edge.source_port) {
-                    if src_node == node_id {
-                        if let Some(&tgt_node) = port_to_node.get(&edge.target_port) {
-                            let d = in_degree.get_mut(&tgt_node).unwrap();
-                            *d -= 1;
-                            if *d == 0 {
-                                queue.push_back(tgt_node);
-                            }
-                        }
+                if let Some(&src_node) = port_to_node.get(&edge.source_port)
+                    && src_node == node_id
+                    && let Some(&tgt_node) = port_to_node.get(&edge.target_port)
+                {
+                    let d = in_degree.get_mut(&tgt_node).unwrap();
+                    *d -= 1;
+                    if *d == 0 {
+                        queue.push_back(tgt_node);
                     }
                 }
             }

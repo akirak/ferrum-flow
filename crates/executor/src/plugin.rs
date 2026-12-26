@@ -12,6 +12,9 @@ use crate::{ExecutorContext, GraphExecutor};
 
 const DEFAULT_STEP_DELAY: Duration = Duration::from_millis(60);
 
+type RunCompleteCallback =
+    Box<dyn FnMut(&ExecutorContext, &mut FlowCanvas, &mut Context<FlowCanvas>) + Send>;
+
 /// Highlights the node currently being executed by [`GraphExecutor`]. Send `()` on
 /// [`Self::trigger`], or emit [`ExecuteGraphEvent`] via [`PluginContext::emit`], to run the
 /// current editor graph step-by-step with a visible highlight.
@@ -21,13 +24,7 @@ pub struct ExecutionHighlightPlugin {
     trigger_tx: mpsc::UnboundedSender<()>,
     trigger_rx: Option<mpsc::UnboundedReceiver<()>>,
     step_delay: Duration,
-    on_run_complete: Arc<
-        Mutex<
-            Option<
-                Box<dyn FnMut(&ExecutorContext, &mut FlowCanvas, &mut Context<FlowCanvas>) + Send>,
-            >,
-        >,
-    >,
+    on_run_complete: Arc<Mutex<Option<RunCompleteCallback>>>,
 }
 
 /// Emit with [`PluginContext::emit`] to start the same run as the trigger channel.
@@ -120,12 +117,11 @@ impl Plugin for ExecutionHighlightPlugin {
                         *g = None;
                     }
                     let _ = this.update(cx, |canvas, c| {
-                        if run_ok {
-                            if let Ok(mut lock) = on_run_complete.lock() {
-                                if let Some(f) = lock.as_mut() {
-                                    f(&exec_ctx, canvas, c);
-                                }
-                            }
+                        if run_ok
+                            && let Ok(mut lock) = on_run_complete.lock()
+                            && let Some(f) = lock.as_mut()
+                        {
+                            f(&exec_ctx, canvas, c);
                         }
                         c.notify();
                     });
@@ -157,7 +153,7 @@ impl Plugin for ExecutionHighlightPlugin {
             return None;
         }
         let node = ctx.graph.nodes().get(&id)?;
-        let top_left = ctx.world_to_screen(node.position_point());
+        let top_left = ctx.world_to_screen(node.point());
         let size = Size::new(
             ctx.world_length_to_screen(node.size_ref().width),
             ctx.world_length_to_screen(node.size_ref().height),

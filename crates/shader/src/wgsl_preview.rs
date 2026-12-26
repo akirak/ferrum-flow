@@ -48,6 +48,12 @@ fn truncate_chars(s: String, max_chars: usize) -> String {
     format!("{head}\n\n… (truncated; use compile_graph_to_wgsl for the full shader)")
 }
 
+impl Default for WgslPreviewPlugin {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WgslPreviewPlugin {
     pub fn new() -> Self {
         Self {

@@ -76,6 +76,12 @@ pub struct DemoMenuPlugin {
     last_layout: Option<DemoMenuLayout>,
 }
 
+impl Default for DemoMenuPlugin {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl DemoMenuPlugin {
     pub fn new() -> Self {
         Self {

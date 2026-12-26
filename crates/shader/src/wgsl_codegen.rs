@@ -78,10 +78,7 @@ fn dependency_order(graph: &Graph, output: NodeId) -> Result<Vec<NodeId>, Compil
     Ok(post)
 }
 
-fn var_for_port<'a>(
-    port_to_var: &'a HashMap<PortId, String>,
-    p: PortId,
-) -> Result<&'a str, CompileError> {
+fn var_for_port(port_to_var: &HashMap<PortId, String>, p: PortId) -> Result<&str, CompileError> {
     port_to_var.get(&p).map(|s| s.as_str()).ok_or_else(|| {
         err(format!(
             "port {p:?} has no generated variable (order/type issue)"
@@ -90,18 +87,18 @@ fn var_for_port<'a>(
 }
 
 fn vec3_literal_from_node_data(data: &serde_json::Value) -> String {
-    if let Some(arr) = data.get("value").and_then(|v| v.as_array()) {
-        if arr.len() >= 3 {
-            let r = arr[0].as_f64().unwrap_or(0.0) as f32;
-            let g = arr[1].as_f64().unwrap_or(0.0) as f32;
-            let b = arr[2].as_f64().unwrap_or(0.0) as f32;
-            return format!("vec3<f32>({r}, {g}, {b})");
-        }
+    if let Some(arr) = data.get("value").and_then(|v| v.as_array())
+        && arr.len() >= 3
+    {
+        let r = arr[0].as_f64().unwrap_or(0.0) as f32;
+        let g = arr[1].as_f64().unwrap_or(0.0) as f32;
+        let b = arr[2].as_f64().unwrap_or(0.0) as f32;
+        return format!("vec3<f32>({r}, {g}, {b})");
     }
-    if let Some(hint) = data.get("hint").and_then(|v| v.as_str()) {
-        if let Some((r, g, b)) = parse_hex_rgb(hint) {
-            return format!("vec3<f32>({r}, {g}, {b})");
-        }
+    if let Some(hint) = data.get("hint").and_then(|v| v.as_str())
+        && let Some((r, g, b)) = parse_hex_rgb(hint)
+    {
+        return format!("vec3<f32>({r}, {g}, {b})");
     }
     // Default colors aligned with common UI labels
     if data
